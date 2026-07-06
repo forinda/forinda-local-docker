@@ -42,7 +42,7 @@ Every service except Portainer carries `profiles: [manual]` so they're excluded 
 
 | Service | Host Port | Description |
 |---------|-----------|-------------|
-| PostgreSQL | 4601 | PostgreSQL 16 |
+| PostgreSQL | 4601 | PostgreSQL 18 |
 | Portainer | 4602 | Container management UI |
 | Redis | 4603 | Redis 6.2 |
 | MongoDB | 4604 | MongoDB with auth |
