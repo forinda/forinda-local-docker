@@ -65,10 +65,11 @@ services:
   # WHO ICD-11 API — local instance of the ICD-11 classification API
   # (https://icd.who.int/icdapi/docs2/ICDAPI-DockerContainer/). Container
   # listens on 80; published on 4634. Needs internet on first start to pull
-  # the classification data, offline after that. `include` picks the
-  # release + language(s) — add more (e.g. `2024-01_en_es`) if needed.
-  # ponytail: no volume — the image bakes the data in; container restart
-  # re-reads it from the image layer, nothing to persist.
+  # the classification data, offline after that.
+  # ponytail: no `include` — the default loads the latest release in English
+  # (2026-01_en today), which is what we want; pinning it just goes stale.
+  # Set `include: 2026-01_en-es` etc. only to add languages or old releases.
+  # ponytail: no volume — data is fetched into the image layer on first run.
   icd-api:
     profiles: ['manual']
     restart: 'no'
@@ -81,7 +82,6 @@ services:
     environment:
       acceptLicense: 'true'
       saveAnalytics: 'false'
-      include: 2023-01_en
   portainer:
     image: portainer/portainer-ce
     container_name: portainer
