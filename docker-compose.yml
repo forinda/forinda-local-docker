@@ -62,6 +62,26 @@ services:
       timeout: 10s
       retries: 5
       start_period: 120s
+  # WHO ICD-11 API — local instance of the ICD-11 classification API
+  # (https://icd.who.int/icdapi/docs2/ICDAPI-DockerContainer/). Container
+  # listens on 80; published on 4634. Needs internet on first start to pull
+  # the classification data, offline after that. `include` picks the
+  # release + language(s) — add more (e.g. `2024-01_en_es`) if needed.
+  # ponytail: no volume — the image bakes the data in; container restart
+  # re-reads it from the image layer, nothing to persist.
+  icd-api:
+    profiles: ['manual']
+    restart: 'no'
+    container_name: icd-api
+    image: whoicd/icd-api
+    networks:
+      - shared_network
+    ports:
+      - 4634:80
+    environment:
+      acceptLicense: 'true'
+      saveAnalytics: 'false'
+      include: 2023-01_en
   portainer:
     image: portainer/portainer-ce
     container_name: portainer

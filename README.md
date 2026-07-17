@@ -75,6 +75,7 @@ Every service except Portainer carries `profiles: [manual]` so they're excluded 
 | OTLP HTTP | 4631 | OpenTelemetry collector — HTTP ingest |
 | Jaeger UI | 4632 | Trace viewer |
 | ClamAV | 4633 | Antivirus daemon (clamd) — on the shared stack's 46xx range |
+| ICD-11 API | 4634 | WHO ICD-11 classification API + coding tool / browser |
 
 ## Web UIs
 
@@ -88,6 +89,7 @@ Every service except Portainer carries `profiles: [manual]` so they're excluded 
 - Mailpit: `http://localhost:4620` (SMTP on port `4619`)
 - Meilisearch: `http://localhost:4621` (master key: `<BASE_PASSWORD>`)
 - Redpanda Console: `http://localhost:4626`
+- ICD-11 Coding Tool: `http://localhost:4634/ct11` (browser: `/browse11`)
 
 ## Service Usage Guide
 
