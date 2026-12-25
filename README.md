@@ -78,6 +78,7 @@ Every service except Portainer carries `profiles: [manual]` so they're excluded 
 | ICD-11 API | 4634 | WHO ICD-11 classification API + coding tool / browser |
 | SeaweedFS S3 API | 4635 | S3-compatible object storage |
 | SeaweedFS Admin | 4636 | SeaweedFS admin UI |
+| Windows VM | 8006 / 3389 / 2222 | Screen in the browser / Remote Desktop / SSH |
 
 ## Web UIs
 
@@ -227,6 +228,30 @@ because containers beside it can reach its files without a login. An app contain
 uses `http://seaweedfs:8333`.
 
 SeaweedFS creates a missing bucket on the first write, so a mistyped bucket name isn't an error.
+
+---
+
+### Windows VM (testing on Windows)
+
+Needs Linux with KVM (`/dev/kvm`) and about 8 GB of free memory. Its disk grows up to 64 GB.
+
+```sh
+docker compose up -d windows     # start; the first start downloads and installs Windows (20-40 minutes)
+docker compose stop windows      # shut down; Windows and its files stay
+docker compose rm -sf windows    # remove the container; Windows still stays
+```
+
+Screen: `http://localhost:8006`. SSH: `ssh -p 2222 <user>@localhost`.
+
+| Variable in `.env` | Default | Description |
+|---|---|---|
+| `WINDOWS_DIR` | `./windows` | Folder with `storage/` (the VM's disk) and `oem/` (your own `install.bat`, run once after the install; SSH works only if it sets up an SSH server). Not in git |
+| `WIN_RAM` / `WIN_CPUS` | `8G` / `4` | Memory and CPU cores |
+| `WIN_VERSION` / `WIN_DISK` | `11l` / `64G` | Used by the first install only |
+
+A new install uses `<BASE_USER>` / `<BASE_PASSWORD>`. An existing disk keeps the account it was installed with.
+
+To free the disk, remove the container, then delete `storage/`. That deletes Windows and everything in it.
 
 ---
 

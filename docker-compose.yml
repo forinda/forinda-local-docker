@@ -450,6 +450,36 @@ services:
       retries: 10
       start_period: 5s
 
+  windows:
+    # A Windows VM for testing (dockur/windows, needs /dev/kvm). WINDOWS_DIR holds its disk (storage/) and the scripts run
+    # once after an install (oem/). Never run two containers on one storage/: the fixed name prevents it.
+    profiles: ['manual']
+    image: dockurr/windows
+    container_name: win-test
+    restart: 'no'
+    networks:
+      - windows_network
+    ports:
+      - 127.0.0.1:8006:8006 # Screen in the browser
+      - 127.0.0.1:3389:3389 # Remote Desktop
+      - 127.0.0.1:2222:22 # SSH
+    environment: # used by the install only, except RAM and CPUs
+      VERSION: ${WIN_VERSION:-11l}
+      RAM_SIZE: ${WIN_RAM:-8G}
+      CPU_CORES: ${WIN_CPUS:-4}
+      DISK_SIZE: ${WIN_DISK:-64G}
+      USERNAME: ${BASE_USER}
+      PASSWORD: ${BASE_PASSWORD}
+    devices:
+      - /dev/kvm
+      - /dev/net/tun
+    cap_add:
+      - NET_ADMIN
+    volumes:
+      - ${WINDOWS_DIR:-./windows}/storage:/storage
+      - ${WINDOWS_DIR:-./windows}/oem:/oem
+    stop_grace_period: 2m
+
 volumes:
   postgres_data: # legacy PG16 data — kept for dump/rollback, see postgres service comment
   postgres_18_data:
@@ -473,3 +503,4 @@ networks:
     external: true
   seaweedfs_network:
     name: seaweedfs_network
+  windows_network:
