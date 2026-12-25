@@ -241,7 +241,7 @@ docker compose stop windows      # shut down; Windows and its files stay
 docker compose rm -sf windows    # remove the container; Windows still stays
 ```
 
-Screen: `http://localhost:8006`. SSH: `ssh -p 2222 <user>@localhost`.
+Screen: `http://localhost:8006` (log in with `<BASE_USER>` / `<BASE_PASSWORD>`). SSH: `ssh -p 2222 <user>@localhost`.
 
 | Variable in `.env` | Default | Description |
 |---|---|---|

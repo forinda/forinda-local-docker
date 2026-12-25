@@ -463,13 +463,14 @@ services:
       - 127.0.0.1:8006:8006 # Screen in the browser
       - 127.0.0.1:3389:3389 # Remote Desktop
       - 127.0.0.1:2222:22 # SSH
-    environment: # used by the install only, except RAM and CPUs
+    environment: # used by the install only, except RAM, CPUs and the browser login
       VERSION: ${WIN_VERSION:-11l}
       RAM_SIZE: ${WIN_RAM:-8G}
       CPU_CORES: ${WIN_CPUS:-4}
       DISK_SIZE: ${WIN_DISK:-64G}
       USERNAME: ${BASE_USER}
       PASSWORD: ${BASE_PASSWORD}
+      PROTECT: 'Y' # the browser screen asks for this login; without it any website open in your browser could connect
     devices:
       - /dev/kvm
       - /dev/net/tun
