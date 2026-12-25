@@ -213,12 +213,16 @@ services:
       AWS_SECRET_ACCESS_KEY: ${BASE_PASSWORD}
       WEED_ADMIN_USER: ${BASE_USER}
       WEED_ADMIN_PASSWORD: ${BASE_PASSWORD}
-      # Without these, any container on shared_network can read and write files through the filer, with no login.
-      WEED_JWT_SIGNING_KEY: ${BASE_PASSWORD}
-      WEED_JWT_SIGNING_READ_KEY: ${BASE_PASSWORD}
-      WEED_JWT_FILER_SIGNING_KEY: ${BASE_PASSWORD}
-      WEED_JWT_FILER_SIGNING_READ_KEY: ${BASE_PASSWORD}
-    command: mini -dir=/data -master.telemetry=false
+    # Without JWT keys, any container on shared_network can use the filer with no login. Tokens last seconds and only
+    # this container checks them, so the keys are random at each start.
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        for k in SIGNING SIGNING_READ FILER_SIGNING FILER_SIGNING_READ; do
+          export "WEED_JWT_$${k}_KEY=$$(head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n')"
+        done
+        exec /entrypoint.sh mini -dir=/data -master.telemetry=false
     volumes:
       - seaweedfs_data:/data
     healthcheck:
