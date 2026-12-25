@@ -211,7 +211,14 @@ services:
     environment:
       AWS_ACCESS_KEY_ID: ${BASE_USER}
       AWS_SECRET_ACCESS_KEY: ${BASE_PASSWORD}
-    command: mini -dir=/data -master.telemetry=false -admin.user=${BASE_USER} -admin.password=${BASE_PASSWORD}
+      WEED_ADMIN_USER: ${BASE_USER}
+      WEED_ADMIN_PASSWORD: ${BASE_PASSWORD}
+      # Without these, any container on shared_network can read and write files through the filer, with no login.
+      WEED_JWT_SIGNING_KEY: ${BASE_PASSWORD}
+      WEED_JWT_SIGNING_READ_KEY: ${BASE_PASSWORD}
+      WEED_JWT_FILER_SIGNING_KEY: ${BASE_PASSWORD}
+      WEED_JWT_FILER_SIGNING_READ_KEY: ${BASE_PASSWORD}
+    command: mini -dir=/data -master.telemetry=false
     volumes:
       - seaweedfs_data:/data
     healthcheck:
