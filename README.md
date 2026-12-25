@@ -76,12 +76,15 @@ Every service except Portainer carries `profiles: [manual]` so they're excluded 
 | Jaeger UI | 4632 | Trace viewer |
 | ClamAV | 4633 | Antivirus daemon (clamd) — on the shared stack's 46xx range |
 | ICD-11 API | 4634 | WHO ICD-11 classification API + coding tool / browser |
+| SeaweedFS S3 API | 4635 | S3-compatible object storage |
+| SeaweedFS Admin | 4636 | SeaweedFS admin UI |
 
 ## Web UIs
 
 - Portainer: `http://localhost:4602`
 - Adminer: `http://localhost:4609`
 - MinIO Console: `http://localhost:4611`
+- SeaweedFS Admin: `http://localhost:4636` (login: `<BASE_USER>` / `<BASE_PASSWORD>`)
 - pgAdmin: `http://localhost:4614` (login: `<BASE_USER>@admin.com` / `<BASE_PASSWORD>`)
 - Mongo Express: `http://localhost:4615`
 - RedisInsight: `http://localhost:4616`
@@ -198,6 +201,26 @@ const s3 = new S3Client({
 ```
 
 Console UI: `http://localhost:4611`
+
+---
+
+### SeaweedFS (S3-compatible storage)
+
+```sh
+docker compose up -d seaweedfs
+```
+
+The same AWS SDK settings as MinIO, on another port:
+
+| Setting | Value |
+|---------|-------|
+| Endpoint | `http://localhost:4635` |
+| Access Key | `<BASE_USER>` |
+| Secret Key | `<BASE_PASSWORD>` |
+| Region | `us-east-1` |
+| Force Path Style | `true` |
+
+Admin UI: `http://localhost:4636`
 
 ---
 

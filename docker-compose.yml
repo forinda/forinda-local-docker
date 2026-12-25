@@ -197,6 +197,29 @@ services:
     command: server /data --console-address ":9001"
     volumes:
       - minio_data:/data
+  seaweedfs:
+    # Single-node SeaweedFS (`weed mini`): master, volume, filer and S3 gateway in one container.
+    profiles: ['manual']
+    image: chrislusf/seaweedfs:4.53
+    container_name: seaweedfs
+    restart: 'no'
+    networks:
+      - shared_network
+    ports:
+      - 4635:8333 # S3 API port
+      - 4636:12535 # Admin UI port
+    environment:
+      AWS_ACCESS_KEY_ID: ${BASE_USER}
+      AWS_SECRET_ACCESS_KEY: ${BASE_PASSWORD}
+    command: mini -dir=/data -master.telemetry=false -admin.user=${BASE_USER} -admin.password=${BASE_PASSWORD}
+    volumes:
+      - seaweedfs_data:/data
+    healthcheck:
+      test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1:8333/healthz']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
   pgadmin:
     profiles: ['manual']
     image: dpage/pgadmin4
@@ -426,6 +449,7 @@ volumes:
   mongo_auth_data:
   mysql_data:
   minio_data:
+  seaweedfs_data:
   pgadmin_data:
   redisinsight_data:
   rabbitmq_data:
