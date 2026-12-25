@@ -197,6 +197,40 @@ services:
     command: server /data --console-address ":9001"
     volumes:
       - minio_data:/data
+  seaweedfs:
+    # Single-node SeaweedFS (`weed mini`): master, volume, filer and S3 gateway in one container.
+    profiles: ['manual']
+    image: chrislusf/seaweedfs:4.53
+    container_name: seaweedfs
+    restart: 'no'
+    # Not on shared_network: only the S3 API and the admin UI ask for a login. The filer behind them doesn't, so any
+    # container on the same network can read and write every file.
+    networks:
+      - seaweedfs_network
+    ports:
+      - 127.0.0.1:4635:8333 # S3 API port
+      - 127.0.0.1:4636:12535 # Admin UI port
+    environment:
+      AWS_ACCESS_KEY_ID: ${BASE_USER}
+      AWS_SECRET_ACCESS_KEY: ${BASE_PASSWORD}
+      WEED_ADMIN_USER: ${BASE_USER}
+      WEED_ADMIN_PASSWORD: ${BASE_PASSWORD}
+    # With empty credentials SeaweedFS would let anyone in, so it doesn't start. (Checked here, not with a required
+    # variable in this file: that would stop every other service too.)
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        : "$${AWS_ACCESS_KEY_ID:?set BASE_USER in .env}" "$${AWS_SECRET_ACCESS_KEY:?set BASE_PASSWORD in .env}"
+        exec /entrypoint.sh mini -dir=/data -master.telemetry=false -webdav=false
+    volumes:
+      - seaweedfs_data:/data
+    healthcheck:
+      test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1:8333/healthz']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
   pgadmin:
     profiles: ['manual']
     image: dpage/pgadmin4
@@ -416,6 +450,37 @@ services:
       retries: 10
       start_period: 5s
 
+  windows:
+    # A Windows VM for testing (dockur/windows, needs /dev/kvm). WINDOWS_DIR holds its disk (storage/) and the scripts run
+    # once after an install (oem/). Never run two containers on one storage/: the fixed name prevents it.
+    profiles: ['manual']
+    image: dockurr/windows
+    container_name: win-test
+    restart: 'no'
+    networks:
+      - windows_network
+    ports:
+      - 127.0.0.1:8006:8006 # Screen in the browser
+      - 127.0.0.1:3389:3389 # Remote Desktop
+      - 127.0.0.1:2222:22 # SSH
+    environment: # used by the install only, except RAM, CPUs and the browser login
+      VERSION: ${WIN_VERSION:-11l}
+      RAM_SIZE: ${WIN_RAM:-8G}
+      CPU_CORES: ${WIN_CPUS:-4}
+      DISK_SIZE: ${WIN_DISK:-64G}
+      USERNAME: ${BASE_USER}
+      PASSWORD: ${BASE_PASSWORD}
+      PROTECT: 'Y' # the browser screen asks for this login; without it any website open in your browser could connect
+    devices:
+      - /dev/kvm
+      - /dev/net/tun
+    cap_add:
+      - NET_ADMIN
+    volumes:
+      - ${WINDOWS_DIR:-./windows}/storage:/storage
+      - ${WINDOWS_DIR:-./windows}/oem:/oem
+    stop_grace_period: 2m
+
 volumes:
   postgres_data: # legacy PG16 data — kept for dump/rollback, see postgres service comment
   postgres_18_data:
@@ -426,6 +491,7 @@ volumes:
   mongo_auth_data:
   mysql_data:
   minio_data:
+  seaweedfs_data:
   pgadmin_data:
   redisinsight_data:
   rabbitmq_data:
@@ -436,3 +502,6 @@ volumes:
 networks:
   shared_network:
     external: true
+  seaweedfs_network:
+    name: seaweedfs_network
+  windows_network:
