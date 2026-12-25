@@ -222,6 +222,12 @@ The same AWS SDK settings as MinIO, on another port:
 
 Admin UI: `http://localhost:4636`
 
+Both ports answer on this machine only. SeaweedFS is on its own network, `seaweedfs_network`, not `shared_network`,
+because containers beside it can reach its files without a login. An app container that needs it joins that network and
+uses `http://seaweedfs:8333`.
+
+SeaweedFS creates a missing bucket on the first write, so a mistyped bucket name isn't an error.
+
 ---
 
 ### RabbitMQ

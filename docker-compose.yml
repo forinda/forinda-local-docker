@@ -203,26 +203,26 @@ services:
     image: chrislusf/seaweedfs:4.53
     container_name: seaweedfs
     restart: 'no'
+    # Not on shared_network: only the S3 API and the admin UI ask for a login. The filer behind them doesn't, so any
+    # container on the same network can read and write every file.
     networks:
-      - shared_network
+      - seaweedfs_network
     ports:
-      - 4635:8333 # S3 API port
-      - 4636:12535 # Admin UI port
+      - 127.0.0.1:4635:8333 # S3 API port
+      - 127.0.0.1:4636:12535 # Admin UI port
     environment:
       AWS_ACCESS_KEY_ID: ${BASE_USER}
       AWS_SECRET_ACCESS_KEY: ${BASE_PASSWORD}
       WEED_ADMIN_USER: ${BASE_USER}
       WEED_ADMIN_PASSWORD: ${BASE_PASSWORD}
-    # Without JWT keys, any container on shared_network can use the filer with no login. Tokens last seconds and only
-    # this container checks them, so the keys are random at each start.
+    # With empty credentials SeaweedFS would let anyone in, so it doesn't start. (Checked here, not with a required
+    # variable in this file: that would stop every other service too.)
     entrypoint:
       - /bin/sh
       - -c
       - |
-        for k in SIGNING SIGNING_READ FILER_SIGNING FILER_SIGNING_READ; do
-          export "WEED_JWT_$${k}_KEY=$$(head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n')"
-        done
-        exec /entrypoint.sh mini -dir=/data -master.telemetry=false
+        : "$${AWS_ACCESS_KEY_ID:?set BASE_USER in .env}" "$${AWS_SECRET_ACCESS_KEY:?set BASE_PASSWORD in .env}"
+        exec /entrypoint.sh mini -dir=/data -master.telemetry=false -webdav=false
     volumes:
       - seaweedfs_data:/data
     healthcheck:
@@ -471,3 +471,5 @@ volumes:
 networks:
   shared_network:
     external: true
+  seaweedfs_network:
+    name: seaweedfs_network
